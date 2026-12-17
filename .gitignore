@@ -1,0 +1,17 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.env
+
+# raw data is immutable, large and git-ignored (see .engineering/architecture/03)
+data/raw/
+data/raw.tar.gz
+
+# logs and OS noise
+*.log
+.DS_Store
+Thumbs.db

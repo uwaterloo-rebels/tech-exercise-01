@@ -1,0 +1,18 @@
+# HTTP
+requests>=2.32
+# data
+pandas>=2.2
+pyarrow>=16
+pyyaml>=6.0
+# statistics
+scipy>=1.13
+statsmodels>=0.14
+cliffs-delta>=1.0
+scikit-posthocs>=0.9
+# figures
+matplotlib>=3.9
+seaborn>=0.13
+# tooling
+tqdm>=4.66
+pytest>=8
+ruff>=0.5
