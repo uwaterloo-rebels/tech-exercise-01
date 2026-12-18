@@ -76,7 +76,6 @@ $directories = @(
     $rawDir,
     (Join-Path $rawDir 'changes'),
     (Join-Path $rawDir 'comments'),
-    (Join-Path $rawDir 'robotcomments'),
     'data/processed',
     'data/processed/stats',
     'figures',

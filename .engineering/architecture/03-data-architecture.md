@@ -11,7 +11,7 @@ The data comes from OpenDev, a Gerrit instance. The concepts below are the ones 
 - **Change message.** An entry in the change's conversation that is not tied to a line of code: the text that accompanies a vote, a CI result, a "recheck" request or a general remark. Gerrit stores inline comments and change messages separately and exposes them through different endpoints.
 - **Label and vote.** Reviewers express their verdict through labels such as Code-Review (-2 to +2) and Verified (-1 to +1). Each vote is recorded as a change message. The +2 vote is restricted to the project's core reviewers, so casting it reveals that role.
 - **Files of a patch set.** Each patch set lists the files it touches, with their status (added, modified, deleted, renamed) and the lines inserted and deleted. Two pseudo-files, the commit message and the merge list, appear in that list and are not source files.
-- **Account.** Any identity that acts on Gerrit: a person, or an automated service such as the CI system. Automated accounts post messages and can post inline comments, which Gerrit may store as robot comments.
+- **Account.** Any identity that acts on Gerrit: a person, or an automated service such as the CI system. Automated accounts post messages and can post inline comments through service accounts. OpenDev runs Gerrit 3.13, which removed the separate robot comments resource.
 - **Project and branch.** A project is a Git repository hosted on the instance, and a change targets one of its branches.
 
 ## 3.2 Entities
@@ -34,7 +34,6 @@ data/
   raw/                              # real API responses (git-ignored, shipped compressed)
     changes/<number>.json           # one file per change with its metadata and revisions
     comments/<number>.json          # inline review comments for that change
-    robotcomments/<number>.json     # automated review comments for that change
     collection_log.json             # queries, timestamps, counts, failures
   processed/                        # committed, derived from raw/
     changes.parquet                 # one row per change (§3.4)

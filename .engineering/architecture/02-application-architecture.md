@@ -58,7 +58,6 @@ tech-exercise-01/
 │   ├── raw/                 # immutable API responses (git-ignored, relocatable via DATA_RAW_DIR)
 │   │   ├── changes/         # one JSON file per change
 │   │   ├── comments/        # inline comments per change
-│   │   ├── robotcomments/   # robot comments per change
 │   └── processed/           # derived tables and deliverables
 │       └── stats/           # JSON files backing each figure and table
 ├── figures/                 # generated PDF figures (rq1_*.pdf, rq2_*.pdf)
