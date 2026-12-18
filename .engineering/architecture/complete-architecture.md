@@ -244,7 +244,7 @@ The entities below are the study's view over the Gerrit concepts. Each one is ke
 
 A change has many revisions, messages and comments. A comment belongs to one revision. An account owns changes and authors comments and messages.
 
-## 3.3 File layout
+## 3.3 File Layout
 
 ```
 data/
@@ -254,7 +254,7 @@ data/
     collection_log.json             # queries, timestamps, counts, failures
   processed/                        # committed, derived from raw/
     changes.parquet                 # one row per change (§3.4)
-    comments.parquet                # one row per human inline comment
+    comments.parquet                # one row per inline comment, with its bot flag
     messages.parquet                # one row per change message
     authors.parquet                 # one row per account with its bot classification
     file_classes.parquet            # one row per file of the final revision with its class (H7 audit table)
@@ -265,9 +265,86 @@ data/
 
 The raw folder can be redirected to another drive through the environment variable `DATA_RAW_DIR`.
 
-## 3.4 Data dictionary of `changes.parquet`
+## 3.4 Data Dictionaries
 
-WIP, mut be extracted from the entities and columns derived from the Gerrit REST API documentation (https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html) and from the hypotheses declared.
+Columns are derived from the Gerrit REST API response fields documented at https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html and from the hypotheses declared in 1.4. The "Source" column names the JSON path or any derivation rule. Additional columns may be added accordiing with the needs in the next phases.
+
+### 3.4.1 `changes.parquet`
+This is the main table and it is neeed to describe the changes with everything the hypotheses require about it, as how big it was, how many rounds it went through, who wrote it, how long it stayed open, and how many human comments.
+
+Primary key: `change_number`.
+
+| Column | Type | Source | Motivation |
+|---|---|---|---|
+| `change_number` | int | `_number` | pk |
+| `owner_id` | int | `owner._account_id` | H4 |
+| `project` | str | `project` | population description, case reading |
+| `days_open` | float | `closed_date` minus `created_date` in days | H6 |
+| `owner_is_core` | bool | true if owner_id cast Code-Review +2 in any change of the same project (read from the raw labels at clean time) | H4 |
+| `n_patchsets` | int | `len(revisions)` | H2 |
+| `files_changed` | int | distinct file paths in the final revision, excluding /COMMIT_MSG and /MERGE_LIST | H1 |
+| `lines_changed` | int | sum of `lines_inserted` plus `lines_deleted` across files of the final revision | H1 |
+| `change_kind` | str (code, tests_only, docs_only, config_only, translation) | precedence over file classes from `file_class_rules.yaml` applied to the final revision | H7 |
+| `n_comments_human` | int | count in comments.parquet where is_bot is false | RQ1, RQ2, RQ3 |
+| `n_threads` | int | count in comments.parquet where in_reply_to is null and is_bot is false | secondary metric (ADR 002) |
+| `n_reviewers` | int | distinct author_id in comments.parquet where is_bot is false, minus the own change owner_id | H3 |
+| `n_messages_human` | int | count in messages.parquet where is_bot is false | secondary metric (ADR 002) |
+| `anomaly` | str or null | reason when a column could not be derived, null otherwise | data quality |
+| `status` | str (MERGED, ABANDONED) | `status` | H5 |
+| `created_date` | datetime | `created` | H6 |
+| `closed_date` | datetime | `submitted` for merged, last message date for abandoned | H6 |
+
+### 3.4.2 `comments.parquet`
+Table needed once to represent the inline comments, bots included, with the flag `is_bot` if the author is a bot. Keeping the bot rows enable to understand how much was filtered out. This is also where thread structure lives, through `in_reply_to`.
+
+Primary key: `comment_id` (Gerrit's comment id, unique across the instance).
+
+| Column | Type | Source | Motivation |
+|---|---|---|---|
+| `comment_id` | str | `id` | pk |
+| `change_number` | int | parent change | fk |
+| `author_id` | int | `author._account_id` | ADR 003 (bot filter), H3 |
+| `patch_set` | int | `patch_set` | case reading (which revision was discussed) |
+| `file_path` | str | dictionary key in the comments response | case reading, H7 audit |
+| `is_bot` | bool | looked up from `authors.parquet` | ADR 003 |
+| `in_reply_to` | str or null | `in_reply_to` (null if root comment) | thread counting |
+
+### 3.4.3 `messages.parquet`
+Table to represent the entries in the change conversation, which would be a vote, a CI result, a recheck or a free-text remark. The date of the last message is (for now) the best guess for when an abandoned change was closed, and the count of human messages is the secondary metric addressed in the ADR 002.
+
+Primary key: `message_id` (Gerrit's message id, unique across the instance).
+
+| Column | Type | Source | Motivation |
+|---|---|---|---|
+| `message_id` | str | `id` | pk |
+| `change_number` | int | parent change | fk |
+| `author_id` | int or null | `author._account_id` (null for system messages) | ADR 003 |
+| `is_bot` | bool | looked up from `authors.parquet` | ADR 003 |
+| `message_date` | datetime | `date` | `closed_date` for abandoned changes, chronological ordering |
+
+### 3.4.4 `authors.parquet`
+One row per account captured in the dataset, with the verdict `is_bot` and the rule used at `bot_rule` as "service_user", "name_pattern", "email_domain" or "manual" (null for human).  This is the table a reader checks when they want to know the reason why a given account was excluded.
+
+Primary key: `account_id`.
+
+| Column | Type | Source | Motivation |
+|---|---|---|---|
+| `account_id` | int | `_account_id` | pk, join to comments and messages |
+| `name` | str | `name` or `display_name` | case reading |
+| `is_bot` | bool | classified by ADR 003 rules in order | dependent variable filter |
+| `bot_rule` | str or null | which rule matched | ADR 003 audit, RQ1 share by rule |
+
+### 3.4.5 `file_classes.parquet`
+One row per file touched in the final patch set, with the class the rules gave it (code, test, doc, config or translation). It exists so that the `change_kind` of every change can be traced back to its files and the rule that fired, and so that the manual check on 30 changes has something concrete to compare against.
+
+Primary key: (`change_number`, `file_path`). Gerrit lists each path once per revision, so the pair is unique without a synthetic id.
+
+| Column | Type | Source | Motivation |
+|---|---|---|---|
+| `change_number` | int | parent change | pk (part), fk to changes |
+| `file_path` | str | dictionary key in `revisions[final].files`, excluding pseudo-files | pk (part), H7 |
+| `file_class` | str (code, test, doc, config, translation) | first matching rule from `file_class_rules.yaml` | H7, change_kind derivation |
+| `matched_rule` | str or null | the pattern that matched, or null for the default (code) | H7 validation on 30 changes |
 
 ## 3.5 Data quality rules
 
