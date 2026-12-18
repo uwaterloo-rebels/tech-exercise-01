@@ -1,0 +1,10 @@
+# Rules that classify a Gerrit account as automated (ADR 003).
+
+name_patterns:          # matched against name and display_name, case-insensitive
+  - "^zuul"
+  - "^jenkins"
+  - "\\bbot\\b"
+
+email_domains: []       # kept as a hook: known automation domains could be mined later; empty in this exercise
+
+manual_accounts: []     # account ids added by hand after reviewing authors.parquet (step 3.7)

@@ -1,0 +1,20 @@
+# Path patterns that classify each file of the final patch set (H7).
+
+ignore:                 # Gerrit pseudo-files, never counted
+  - "^/COMMIT_MSG$"
+  - "^/MERGE_LIST$"
+
+translation:
+  - "/locale/.*\\.pot?$"
+
+test:
+  - "(^|/)tests?/"
+  - "_test\\.py$"
+
+doc:
+  - "^docs?/"
+  - "\\.rst$"
+
+config:
+  - "^tox\\.ini$"
+  - "^setup\\.(cfg|py)$"

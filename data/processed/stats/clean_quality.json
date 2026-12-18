@@ -1,0 +1,28 @@
+{
+  "rule1_missing_comments_not_failed": 0,
+  "rule2_range_violations": 0,
+  "rule3_comment_volume_by_rule": {
+    "human": {
+      "comments": 16856,
+      "share": 0.9645
+    },
+    "service_user": {
+      "comments": 621,
+      "share": 0.0355
+    }
+  },
+  "rule4_duplicate_change_numbers": 0,
+  "rule5_abandoned_last_message_not_abandon": {
+    "abandoned": 656,
+    "count": 24,
+    "share": 0.0366
+  },
+  "rule6_manual_change_kind_check": {
+    "sample_size": 30,
+    "agreement": null,
+    "status": "pending (manual)"
+  },
+  "anomalies": {
+    "no_files": 2
+  }
+}
