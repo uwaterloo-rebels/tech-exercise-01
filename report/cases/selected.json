@@ -1,0 +1,50 @@
+[
+  {
+    "change_number": 1008081,
+    "group": "most_discussed",
+    "hypothesis": "all",
+    "rule": "highest n_comments_human",
+    "value": 393,
+    "value_column": "n_comments_human"
+  },
+  {
+    "change_number": 971174,
+    "group": "most_discussed",
+    "hypothesis": "all",
+    "rule": "highest n_comments_human",
+    "value": 359,
+    "value_column": "n_comments_human"
+  },
+  {
+    "change_number": 975635,
+    "group": "most_discussed",
+    "hypothesis": "all",
+    "rule": "highest n_comments_human",
+    "value": 333,
+    "value_column": "n_comments_human"
+  },
+  {
+    "change_number": 983512,
+    "group": "unexpected",
+    "hypothesis": "H1",
+    "rule": "fewest lines_changed with n_comments_human above P95 = 16",
+    "value": 1,
+    "value_column": "lines_changed"
+  },
+  {
+    "change_number": 983469,
+    "group": "unexpected",
+    "hypothesis": "H2",
+    "rule": "highest n_comments_human with n_patchsets <= 2",
+    "value": 46,
+    "value_column": "n_comments_human"
+  },
+  {
+    "change_number": 1013430,
+    "group": "contrast",
+    "hypothesis": "H1",
+    "rule": "most lines_changed with n_comments_human <= 1",
+    "value": 225162,
+    "value_column": "lines_changed"
+  }
+]
