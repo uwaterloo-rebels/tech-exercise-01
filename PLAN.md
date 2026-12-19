@@ -15,6 +15,26 @@ The detailed work plan is kept outside the repository. This file records what wa
 - Fri 2026-12-18: The account "teim-ci" (a single third-party CI account) alone had 294 of the 358 reclassified comments as automated, after the bot patterns were extended. This is a candidate for the threats to validity section.
 - Sat 2026-12-19: The percentiles include decimal places (the P99 is 44.0 overall and 43.45 for abandoned cases), as "numpy" performs interpolation between positions. While this is acceptable for raw calculations and for representation in JSON format, it would appear odd in a count of comments. Therefore, when presented in the report, these values ​​will be rounded to the nearest whole number.
 - Sat 2026-12-19: Since 40% of the changes have no comments, a cumulative distribution function (CDF) plotted on a purely logarithmic scale would fail to capture the most significant part of the distribution. This is because a logarithmic axis cannot accommodate the value zero (as the logarithm of zero is undefined). Therefore, when creating a graph for this scenario, the x-axis should be linear between 0 and 1, and logarithmic thereafter; this ensures that the 40% of changes without comments remain visible, alongside the "long tail.".
+- Sat 2026-12-19: The RQ2 tests ran on the 4,210 changes, having all moved in the expected direction. The discussion volume follows the review process (patch sets, reviewers, days open) more than the change itself. Details are set in the RQ2 Analysis section below.
+
+### RQ2 Analysis
+
+The verdicts below come from rq2_summary.json (2026-12-19) and this record is its corresponing preliminary interpretation. All tests moved in the expected direction, and every effect is at least small except H5.
+
+| H | Characteristic | Effect | Size | Holm p | Interpretation |
+|---|---|---|---|---|---|
+| H1 | lines_changed | rho = 0.30 | small | below 0.001 | supported |
+| H2 | n_patchsets | rho = 0.54 | large | below 0.001 | supported |
+| H3 | n_reviewers | rho = 0.86 | large | below 0.001 | supported |
+| H4 | owner_is_core | delta = 0.18 | small | below 0.001 | described below |
+| H5 | status | delta = 0.13 | insignificant | 5.6e-08 | partially supported |
+| H6 | days_open, all rows | rho = 0.44 | medium | below 0.001 | supported |
+| H6' | days_open, considered subset | rho = 0.44 | medium | below 0.001 | supported |
+| H7 | change_kind | smallest delta = 0.20 | small | below 0.001 | supported |
+
+In general, the numbers mean the discussion follows the review process more than the change itself. More patch sets, more reviewers and more days open come with more comments (H2, H3, H6), size matters less (H1), non-code changes receive fewer comments (H7), and merged against abandoned has no practical difference (H5). The H3 number was partly expected by construction, because the people who comment are the reviewers.
+
+For the H4, non-core owners received more comments than core owners (delta = 0.18, small, Holm p below 0.001, n = 2,569 and 1,641). Both medians are 1, and so the difference sits in the tail, as rq2_h4_core.pdf shows. The `owner_is_core` flag was used as a simplified indicator of experience (1.4.1) and it serves merely as a description, with no intention of issuing a verdict.
 
 ## Daily log
 

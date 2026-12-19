@@ -1,6 +1,6 @@
 # ADR 006: File-class rules extended after the first clean run
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-18
 - **Author:** César Costa
 - **Internal Reference:** 3.4.5, 3.5 rule 6, 1.4 H7

@@ -1,0 +1,90 @@
+[
+  {
+    "column": "lines_changed",
+    "effect": 0.3049,
+    "effect_label": "small",
+    "expected": "positive",
+    "h": "h1",
+    "observed_direction": "positive",
+    "p_holm": 1.1087528393888642e-90,
+    "p_raw": 2.7718820984721604e-91,
+    "verdict": "supported"
+  },
+  {
+    "column": "n_patchsets",
+    "effect": 0.5423,
+    "effect_label": "large",
+    "expected": "positive",
+    "h": "h2",
+    "observed_direction": "positive",
+    "p_holm": 0.0,
+    "p_raw": 0.0,
+    "verdict": "supported"
+  },
+  {
+    "column": "n_reviewers",
+    "effect": 0.8588,
+    "effect_label": "large",
+    "expected": "positive",
+    "h": "h3",
+    "observed_direction": "positive",
+    "p_holm": 0.0,
+    "p_raw": 0.0,
+    "verdict": "supported"
+  },
+  {
+    "column": "owner_is_core",
+    "effect": 0.1813,
+    "effect_label": "small",
+    "expected": "non-core higher",
+    "h": "h4",
+    "observed_direction": "non-core higher",
+    "p_holm": 9.858788488534332e-25,
+    "p_raw": 4.929394244267166e-25,
+    "verdict": ""
+  },
+  {
+    "column": "status",
+    "effect": 0.1282,
+    "effect_label": "negligible",
+    "expected": "merged higher",
+    "h": "h5",
+    "observed_direction": "merged higher",
+    "p_holm": 5.594615001842221e-08,
+    "p_raw": 5.594615001842221e-08,
+    "verdict": "partially supported"
+  },
+  {
+    "column": "days_open",
+    "effect": 0.4366,
+    "effect_label": "medium",
+    "expected": "positive",
+    "h": "h6",
+    "observed_direction": "positive",
+    "p_holm": 8.81345445300925e-195,
+    "p_raw": 1.4689090755015415e-195,
+    "verdict": "supported"
+  },
+  {
+    "column": "days_open",
+    "effect": 0.4365,
+    "effect_label": "medium",
+    "expected": "positive",
+    "h": "h6'",
+    "observed_direction": "positive",
+    "p_holm": 7.429429829630075e-191,
+    "p_raw": 1.485885965926015e-191,
+    "verdict": "supported"
+  },
+  {
+    "column": "change_kind",
+    "effect": 0.1997,
+    "effect_label": "small",
+    "expected": "code higher",
+    "h": "h7",
+    "observed_direction": "code higher",
+    "p_holm": 2.998211945149046e-39,
+    "p_raw": 9.994039817163487e-40,
+    "verdict": "supported"
+  }
+]

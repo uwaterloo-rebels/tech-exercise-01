@@ -1,6 +1,6 @@
 # ADR 004: Every API response is stored verbatim and the raw data is delivered with the submission
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-17
 - **Author:** César Costa
 - **Internal Reference:** BR-06, §2.1, §3.3, §4.2

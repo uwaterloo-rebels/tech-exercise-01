@@ -1,6 +1,6 @@
 # ADR 005: H6 is reported on the full population and on a two-year subset
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-18
 - **Author:** César Costa
 - **Internal Reference:** 1.4, ADR 001

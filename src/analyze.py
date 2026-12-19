@@ -93,7 +93,7 @@ def rq1_hist_log(changes: pd.DataFrame, stats: dict[str, Any]) -> plt.Figure:
     return fig
 
 
-def write_json(path: Path, data: dict[str, Any]) -> None:
+def write_json(path: Path, data: dict[str, Any] | list[Any]) -> None:
     """Write sorted, indented JSON via a temp file and rename, so a crash leaves no partial file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
@@ -123,7 +123,14 @@ def run_rq1(in_dir: Path, out_dir: Path, figures_dir: Path) -> dict[str, Any]:
     return stats
 
 
-RUNNERS = {1: run_rq1}
+def run_rq2(in_dir: Path, out_dir: Path, figures_dir: Path) -> dict[str, Any]:
+    """Route --rq 2 to src.analyze_rq2 (imported here because that module imports helpers from this one)."""
+    from src.analyze_rq2 import run_rq2 as run
+
+    return run(in_dir, out_dir, figures_dir)
+
+
+RUNNERS = {1: run_rq1, 2: run_rq2}
 
 
 def main(argv: list[str] | None = None) -> int:
