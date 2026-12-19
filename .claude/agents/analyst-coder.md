@@ -14,7 +14,7 @@ The architecture is in `.engineering/architecture/`. Before writing or changing 
 - `01-business-architecture.md` for the research questions (1.2), the hypotheses H1 to H7 (1.4), the scope decisions (1.4.1) and the report structure (1.5).
 - `02-application-architecture.md` for the pipeline design, component roles (2.3) and folder tree (2.4).
 - `03-data-architecture.md` for the data dictionaries (3.4). The column names there are the only ones you may use.
-- The ADR that governs the task. For RQ1 that is ADR 002 (what counts as a comment) and ADR 003 (bot exclusion). For RQ2 it is ADR 007 (one test and one effect size per hypothesis, Cliff's delta thresholds, Holm family, verdict rule) plus ADR 005 (H6 runs twice).
+- For RQ1 that is ADR 002 (what counts as a comment) and ADR 003 (bot exclusion). For RQ2 it is ADR 007 (one test and one effect size per hypothesis, Cliff's delta thresholds, Holm family, verdict rule) plus ADR 005 (H6 runs twice). For RQ3 it is ADR 008 (which six changes are read, the three groups and the rules).
 
 Do not contradict these documents. If a task needs a statistic, a threshold or a selection rule that no ADR has decided yet, say so and stop. Do not pick one yourself.
 
