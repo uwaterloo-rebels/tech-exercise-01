@@ -13,6 +13,8 @@ The detailed work plan is kept outside the repository. This file records what wa
 ## Remarks
 
 - Fri 2026-12-18: The account "teim-ci" (a single third-party CI account) alone had 294 of the 358 reclassified comments as automated, after the bot patterns were extended. This is a candidate for the threats to validity section.
+- Sat 2026-12-19: The percentiles include decimal places (the P99 is 44.0 overall and 43.45 for abandoned cases), as "numpy" performs interpolation between positions. While this is acceptable for raw calculations and for representation in JSON format, it would appear odd in a count of comments. Therefore, when presented in the report, these values ​​will be rounded to the nearest whole number.
+- Sat 2026-12-19: Since 40% of the changes have no comments, a cumulative distribution function (CDF) plotted on a purely logarithmic scale would fail to capture the most significant part of the distribution. This is because a logarithmic axis cannot accommodate the value zero (as the logarithm of zero is undefined). Therefore, when creating a graph for this scenario, the x-axis should be linear between 0 and 1, and logarithmic thereafter; this ensures that the 40% of changes without comments remain visible, alongside the "long tail.".
 
 ## Daily log
 
