@@ -3,18 +3,36 @@
 ignore:                 # Gerrit pseudo-files, never counted
   - "^/COMMIT_MSG$"
   - "^/MERGE_LIST$"
+  - "^/PATCHSET_LEVEL$"
 
 translation:
   - "/locale/.*\\.pot?$"
 
 test:
   - "(^|/)tests?/"
+  - "(^|/)test_[^/]+\\.py$"
   - "_test\\.py$"
+  - "(^|/)functional/"
+  - "(^|/)unit/"
 
 doc:
   - "^docs?/"
   - "\\.rst$"
+  - "^releasenotes/"
+  - "^api-ref/"
+  - "^api-guide/"
+  - "\\.md$"
+  - "(^|/)README[^/]*$"
 
 config:
   - "^tox\\.ini$"
   - "^setup\\.(cfg|py)$"
+  - "^pyproject\\.toml$"
+  - "requirements.*\\.txt$"
+  - "^bindep\\.txt$"
+  - "^\\.zuul\\.yaml$"
+  - "^zuul\\.d/" 
+  - "^\\.gitreview$"
+  - "^\\.pre-commit-config\\.yaml$"
+  - "^playbooks/"
+  - "^roles/" 

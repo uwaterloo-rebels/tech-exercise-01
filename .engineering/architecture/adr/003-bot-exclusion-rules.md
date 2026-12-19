@@ -16,6 +16,10 @@ An account is classified as automated when any rule matches, in this order, and 
 
 RQ1 reports the share of raw comment volume removed by each rule.
 
+The patterns in `data/bot_rules.yaml` started small and can grow anytime. As more bots are found by reading cases or by looking at `authors.parquet`, new names or e-mail domains go into the file and the classification is rerun. The rule itself does not change, only the list it reads from.
+
+The first run on the full data showed that third-party CI accounts carry a person's name in name and the CI label in display_name, and only the naming patterns gave them away. For the same reason authors.name now shows display_name first. Thus, the audit table is structured in the same way as the classifier.
+
 ## Alternatives rejected
 - No exclusion. It inflates counts on CI-heavy projects and turns "comment count" into a proxy for recheck count.
 - Name patterns only. They miss service users without "bot" in the name, hence the layered rules.

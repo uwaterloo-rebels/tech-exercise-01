@@ -63,6 +63,7 @@ Primary key: `change_number`.
 | `owner_id` | int | `owner._account_id` | H4 |
 | `project` | str | `project` | population description, case reading |
 | `days_open` | float | `closed_date` minus `created_date` in days | H6 |
+| `in_considered_subset` | bool | within the normal lifetime of a review | H6 subset (ADR 005) |
 | `owner_is_core` | bool | true if owner_id cast Code-Review +2 in any change of the same project (read from the raw labels at clean time) | H4 |
 | `n_patchsets` | int | `len(revisions)` | H2 |
 | `files_changed` | int | distinct file paths in the final revision, excluding /COMMIT_MSG and /MERGE_LIST | H1 |
@@ -113,7 +114,7 @@ Primary key: `account_id`.
 | Column | Type | Source | Motivation |
 |---|---|---|---|
 | `account_id` | int | `_account_id` | pk, join to comments and messages |
-| `name` | str | `name` or `display_name` | case reading |
+| `name` | str | `display_name` or `name` (fallback)  | case reading |
 | `is_bot` | bool | classified by ADR 003 rules in order | dependent variable filter |
 | `bot_rule` | str or null | which rule matched | ADR 003 audit, RQ1 share by rule |
 

@@ -37,7 +37,7 @@ def bot_rule(account: dict[str, Any], rules: dict[str, list[Any]]) -> str | None
     """Return the first ADR 003 rule that marks the account as automated, or None if human."""
     if "SERVICE_USER" in account.get("tags", []):
         return "service_user"
-    names = [account.get("name") or "", account.get("display_name") or ""]
+    names = [account.get("display_name") or "", account.get("name") or ""]
     if any(re.search(p, n, re.IGNORECASE) for p in rules["name_patterns"] for n in names if n):
         return "name_pattern"
     domain = (account.get("email") or "").rpartition("@")[2].lower()

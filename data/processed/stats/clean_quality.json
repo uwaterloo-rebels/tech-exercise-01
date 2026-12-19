@@ -3,8 +3,12 @@
   "rule2_range_violations": 0,
   "rule3_comment_volume_by_rule": {
     "human": {
-      "comments": 16856,
-      "share": 0.9645
+      "comments": 16498,
+      "share": 0.944
+    },
+    "name_pattern": {
+      "comments": 358,
+      "share": 0.0205
     },
     "service_user": {
       "comments": 621,

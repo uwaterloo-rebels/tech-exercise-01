@@ -133,3 +133,21 @@ def test_same_input_gives_byte_identical_outputs(out, tmp_path):
                 str(tmp_path / "discussions.json.gz"), "--rules-dir", str(RULES)])
     for f in [*(f"{n}.parquet" for n in clean.SCHEMA), "discussions.json.gz", "stats/clean_quality.json"]:
         assert hashlib.sha256((out / f).read_bytes()).digest() == hashlib.sha256((tmp_path / f).read_bytes()).digest(), f
+
+
+def test_in_considered_subset_boundary():
+    rows = [{"days_open": 100.0}, {"days_open": 3000.0}]
+    flags = [clean.in_considered_subset(r["days_open"]) for r in rows]
+    assert flags == [True, False]
+    assert clean.in_considered_subset(float(clean.SUBSET_MAX_DAYS)) is True  # the limit itself is included
+    assert clean.in_considered_subset(None) is False
+
+
+def test_authors_name_prefers_display_name():
+    """Third-party CI accounts carry a person in name and the CI label in display_name.
+    The audit table must show the label, so display_name wins when both exist."""
+    acc = {"_account_id": 999, "name": "Jane Doe", "display_name": "ACME CI"}
+    fake_change = {"_number": 1, "owner": acc, "revisions": {}, "messages": [], "labels": {}}
+    bot_rules = {"name_patterns": [], "email_domains": [], "manual_accounts": []}
+    authors = clean.classify_accounts([(fake_change, None)], bot_rules).set_index("account_id")
+    assert authors.loc[999, "name"] == "ACME CI"

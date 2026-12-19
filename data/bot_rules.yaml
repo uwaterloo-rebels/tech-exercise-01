@@ -3,7 +3,11 @@
 name_patterns:          # matched against name and display_name, case-insensitive
   - "^zuul"
   - "^jenkins"
+  - "elastic ?recheck"
   - "\\bbot\\b"
+  - "\\bci\\b"
+  - "proposal bot"
+  - "release bot"
 
 email_domains: []       # kept as a hook: known automation domains could be mined later; empty in this exercise
 

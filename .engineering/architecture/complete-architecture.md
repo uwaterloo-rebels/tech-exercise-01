@@ -280,6 +280,7 @@ Primary key: `change_number`.
 | `owner_id` | int | `owner._account_id` | H4 |
 | `project` | str | `project` | population description, case reading |
 | `days_open` | float | `closed_date` minus `created_date` in days | H6 |
+| `in_considered_subset` | bool | within the normal lifetime of a review | H6 subset (ADR 005) |
 | `owner_is_core` | bool | true if owner_id cast Code-Review +2 in any change of the same project (read from the raw labels at clean time) | H4 |
 | `n_patchsets` | int | `len(revisions)` | H2 |
 | `files_changed` | int | distinct file paths in the final revision, excluding /COMMIT_MSG and /MERGE_LIST | H1 |
@@ -330,7 +331,7 @@ Primary key: `account_id`.
 | Column | Type | Source | Motivation |
 |---|---|---|---|
 | `account_id` | int | `_account_id` | pk, join to comments and messages |
-| `name` | str | `name` or `display_name` | case reading |
+| `name` | str | `display_name` or `name` (fallback)  | case reading |
 | `is_bot` | bool | classified by ADR 003 rules in order | dependent variable filter |
 | `bot_rule` | str or null | which rule matched | ADR 003 audit, RQ1 share by rule |
 
@@ -497,6 +498,10 @@ An account is classified as automated when any rule matches, in this order, and 
 
 RQ1 reports the share of raw comment volume removed by each rule.
 
+The patterns in `data/bot_rules.yaml` started small and can grow anytime. As more bots are found by reading cases or by looking at `authors.parquet`, new names or e-mail domains go into the file and the classification is rerun. The rule itself does not change, only the list it reads from.
+
+The first run on the full data showed that third-party CI accounts carry a person's name in name and the CI label in display_name, and only the naming patterns gave them away. For the same reason authors.name now shows display_name first. Thus, the audit table is structured in the same way as the classifier.
+
 ## Alternatives rejected
 - No exclusion. It inflates counts on CI-heavy projects and turns "comment count" into a proxy for recheck count.
 - Name patterns only. They miss service users without "bot" in the name, hence the layered rules.
@@ -541,4 +546,120 @@ Gerrit data changes over time (late comments, deleted accounts). The evaluators 
 - Gerrit backwards compatibility policy (new fields may be added to JSON entities at any time, so raw responses are a snapshot of the schema at collection time): https://gerrit-review.googlesource.com/Documentation/rest-api.html#backwards-compatibility
 
 <!-- End of adr/004-raw-data-immutable-and-delivered.md -->
+
+---
+
+<!-- Start of adr/005-changes-full-population-and-subset.md -->
+# ADR 005: H6 is reported on the full population and on a two-year subset
+
+- **Status:** Proposed
+- **Date:** 2026-12-18
+- **Author:** César Costa
+- **Internal Reference:** 1.4, ADR 001
+
+## Context
+
+H6 states changes staying open longer attract more comments. What is actually being examined is a back-and-forth movement during the revision process such as deviations, changes in direction, and rework.
+
+The first Clean run revealed something that would lead to data discrepancies. Some abandoned changes in the November 2026 population were created years earlier, between 2016 and 2018. They supposedly appear now because someone carried out a cleanup of abandoned items during the November 2026. That is a legitimate use of Gerrit, and ADR 001 keeps them in the population on purpose, but their `days_open` value is greater than 3000, and it would only take a few of them to affect any H6 statistics.
+
+## Decision
+
+H6 is reported twice.
+
+The first number uses the full population as ADR 001 defines it. The second number drops any change with `days_open > 730`, which is two years. The time intervals (full and 2 years) have been defined now, prior to the calculation of H6, and this is not a cutoff point chosen to produce a specific artificial result. Two years is well past the normal lifetime of a review and short enough to exclude the cleanup cases.
+
+`clean.py` adds one column to `changes.parquet`, `in_considered_subset` (bool, true when `days_open <= 730`), so the analysis in phase 5 does not have to recompute the cut.
+
+## Alternatives rejected
+
+- Remove the old population changes. If this were done, they would also disappear from RQ1 and the other hypotheses, which would be an overreach, given that these are actual data.
+- Reporting only the subset considered ideal would mean that the data-cleaning steps remain hidden, and other researchers might question the resulting data if they were to attempt to replicate the study.
+
+## Consequences
+
+- Positive: H6 keeps its original meaning, and the reader sees what the cleanup cases do to the number.
+- Negative: two numbers instead of one. If they diverge in terms of direction, the discussion should explain why.
+
+## Practical references
+
+- Gerrit abandon has no dedicated date field as `abandon_at` or `abandon_data`: https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#change-info
+
+<!-- End of adr/005-changes-full-population-and-subset.md -->
+
+---
+
+<!-- Start of adr/006-file-class-rules-extended.md -->
+# ADR 006: File-class rules extended after the first clean run
+
+- **Status:** Proposed
+- **Date:** 2026-12-18
+- **Author:** César Costa
+- **Internal Reference:** 3.4.5, 3.5 rule 6, 1.4 H7
+
+## Context
+
+When `clean.py` ran for the first time on the full dataset, looking at the distribution of `change_kind` some few things did not fit. The release notes under `releasenotes/notes/` were coming out as `code`. So were dependency manifests like `requirements.txt` and `pyproject.toml`, and CI config files like `.zuul.yaml` and `tox.ini`. None of these are real code in the sense H7 is asking about as they do not alter behavior, and they are not what reviewers examine when looking for logic.
+
+The first version of `file_class_rules.yaml` was written before the clean data was in hand. However,  it was also written from a small set of path patterns and missed these common OpenStack conventions.
+
+## Decision
+
+Extend `file_class_rules.yaml` with:
+
+- in `doc`
+  - `^releasenotes/`
+  - `^api-ref/`
+  - `^api-guide/`
+  - `\.md$`
+  - `(^|/)README[^/]*$`
+- in `config`
+  - `^pyproject\.toml$`
+  - `requirements.*\.txt$`
+  - `^bindep\.txt$`
+  - `^\.zuul\.yaml$`
+  - `^zuul\.d/`
+  - `^\.gitreview$`
+  - `^\.pre-commit-config\.yaml$`
+  - `^playbooks/`
+  - `^roles/`
+- in `test`
+  - `(^|/)test_[^/]+\.py$`
+  - `(^|/)functional/`
+  - `(^|/)unit/`
+- in `ignore`
+  - `^/PATCHSET_LEVEL$`
+
+The new patterns come from public and verificable conventions. Python packaging has PEP 621 for `pyproject.toml` and the OpenStack contributor docs for dependency pinning. Release notes and Zuul config come from the OpenStack and Zuul documentation. The test patterns are common pytest layouts found in almost every Python project on OpenDev. The README and markdown patterns cover documentation written next to the code. `.gitreview`, `.pre-commit-config.yaml`, `playbooks/` and `roles/` are standard tooling in the OpenInfra ecosystem.
+
+`/PATCHSET_LEVEL` goes in `ignore` for the same reason `/COMMIT_MSG` and `/MERGE_LIST` do. This is a Gerrit pseudo-file that appears alongside actual files in certain comment responses and does not constitute code to be reviewed. The existing test that checks `change_kind` comes from real files already covers it.
+
+All of these enhancements were chosen from these public conventions, keeping the ordering of observe the gap, close it, then test.
+
+## Alternatives rejected
+
+- Leave the rules as they were and let the 30-change manual check (quality rule 6) surface each case. It would work, but it would waste manual verifications on incorrect classifications that could already be identified as systematic.
+
+## Consequences
+
+- Positive: The H7 will be tested against a classifier that follows the conventions of the projects within the population. The 30-change manual check becomes a check on the residual, not on the obvious ones.
+- Negative: not yet addressed.
+
+## Practical references
+
+Each pattern points to its source, as it follows:
+- `^releasenotes/`, reno: https://docs.openstack.org/reno/latest/user/usage.html
+- `^api-ref/`, `^api-guide/`, openstackdocstheme: https://docs.openstack.org/openstackdocstheme/latest/
+- `\.md$`, `(^|/)README[^/]*$`, standard markdown and README conventions.
+- `^pyproject\.toml$`, PEP 621: https://peps.python.org/pep-0621/
+- `requirements.*\.txt$`, OpenStack dependency management: https://docs.openstack.org/project-team-guide/dependency-management.html
+- `^bindep\.txt$`, bindep: https://docs.opendev.org/opendev/bindep/latest/
+- `^\.zuul\.yaml$`, `^zuul\.d/`, Zuul project config: https://zuul-ci.org/docs/zuul/latest/config/project.html
+- `^\.gitreview$`, git-review: https://docs.opendev.org/opendev/git-review/latest/
+- `^\.pre-commit-config\.yaml$`, pre-commit: https://pre-commit.com/
+- `^playbooks/`, `^roles/`, Ansible layout: https://docs.ansible.com/ansible/latest/user_guide/playbooks_intro.html
+- `(^|/)test_[^/]+\.py$`, `(^|/)functional/`, `(^|/)unit/`, pytest conventions: https://docs.pytest.org/en/stable/explanation/goodpractices.html
+- `^/PATCHSET_LEVEL$`, Gerrit pseudo-file, same role as `/COMMIT_MSG` and `/MERGE_LIST`: https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-info
+
+<!-- End of adr/006-file-class-rules-extended.md -->
 
